@@ -1,0 +1,25 @@
+services:
+  port-registry:
+    build: .
+    image: port-registry:latest
+    container_name: port-registry
+    restart: unless-stopped
+    ports:
+      - "${PORT:-4950}:4950"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=4950
+      - DATA_DIR=/app/data
+      - LOCAL_DEVICE_NAME=${LOCAL_DEVICE_NAME:-Docker Host}
+      # Optional: comma-separated folders mounted inside container for auto-discovery
+      # - SCAN_DIRS=/projects
+    volumes:
+      # Persist your devices & reserved ports registry
+      - port_registry_data:/app/data
+      # Read-only Docker socket to automatically detect running containers & their mapped ports
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # Optional: mount a host projects directory to enable folder auto-discovery
+      # - /path/to/your/projects:/projects:ro
+
+volumes:
+  port_registry_data:
